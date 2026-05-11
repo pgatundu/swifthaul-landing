@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftHaul — Premium Finds, Delivered Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a08;
+    --bg2: #111110;
+    --bg3: #1a1a17;
+    --accent: #e8c84a;
+    --accent2: #f5e08a;
+    --text: #f0ede4;
+    --muted: #7a7870;
+    --border: rgba(232,200,74,0.15);
+    --radius: 4px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(232,200,74,0.4);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.25s, height 0.25s, border-color 0.2s;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,8,0.7);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text); }
+  .nav-pill {
+    background: var(--accent);
+    color: #0a0a08;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.55rem 1.4rem;
+    border: none;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-pill:hover { background: var(--accent2); transform: scale(1.03); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 10rem 3rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(232,200,74,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,200,74,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 100%);
+  }
+
+  .hero-tag {
+    display: inline-block;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    margin-bottom: 2.5rem;
+    width: fit-content;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 11vw, 9.5rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 2px var(--accent);
+  }
+
+  .hero-sub {
+    max-width: 480px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 3.5rem;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  /* Waitlist form */
+  .waitlist-form {
+    display: flex; gap: 0;
+    max-width: 480px;
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+  .waitlist-form input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.9rem 1.2rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .waitlist-form input::placeholder { color: var(--muted); }
+  .waitlist-form input:focus { border-color: rgba(232,200,74,0.5); }
+  .waitlist-form button {
+    background: var(--accent);
+    color: #0a0a08;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.6rem;
+    border: none;
+    cursor: none;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .waitlist-form button:hover { background: var(--accent2); }
+
+  .success-msg {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--accent);
+    padding: 0.9rem 0;
+  }
+  .success-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  .counter-area {
+    margin-top: 3rem;
+    display: flex; align-items: center; gap: 2rem;
+    animation: fadeUp 0.7s ease 0.4s both;
+  }
+  .counter-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .counter-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .counter-divider { width: 1px; height: 2.5rem; background: var(--border); }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    background: var(--bg2);
+  }
+  .marquee-inner {
+    display: flex;
+    width: max-content;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    padding: 0 2.5rem;
+    white-space: nowrap;
+  }
+  .marquee-item span { color: var(--accent); margin-right: 2.5rem; }
+
+  /* How it works */
+  .section { padding: 7rem 3rem; }
+  .section-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    margin-bottom: 4rem;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+  }
+  .step-card {
+    background: var(--bg2);
+    padding: 2.5rem 2rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .step-card:hover { background: var(--bg3); }
+  .step-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .step-card:hover::before { transform: scaleX(1); }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: rgba(232,200,74,0.12);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .step-title {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+  .step-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+  /* Products preview */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .product-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .product-card:hover { transform: translateY(-4px); border-color: rgba(232,200,74,0.4); }
+  .product-img {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .product-info { padding: 1.2rem; }
+  .product-category { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .product-name { font-size: 0.95rem; font-weight: 400; margin-bottom: 0.5rem; }
+  .product-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--accent); letter-spacing: 0.04em; }
+
+  /* Promise section */
+  .promise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .promise-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 3rem 2.5rem;
+  }
+  .promise-icon { font-size: 2rem; margin-bottom: 1.5rem; }
+  .promise-title { font-size: 1.2rem; font-weight: 400; margin-bottom: 0.75rem; }
+  .promise-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+  /* CTA */
+  .cta-section {
+    padding: 7rem 3rem;
+    text-align: center;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: 'SWIFT HAUL';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20vw;
+    opacity: 0.025;
+    letter-spacing: 0.06em;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    letter-spacing: 0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .cta-sub { font-size: 1rem; color: var(--muted); margin-bottom: 3rem; }
+  .cta-form {
+    display: flex; gap: 0; max-width: 440px; margin: 0 auto;
+  }
+  .cta-form input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.9rem 1.2rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .cta-form input:focus { border-color: rgba(232,200,74,0.5); }
+  .cta-form input::placeholder { color: var(--muted); }
+  .cta-form button {
+    background: var(--accent);
+    color: #0a0a08;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.6rem;
+    border: none;
+    cursor: none;
+    transition: background 0.2s;
+  }
+  .cta-form button:hover { background: var(--accent2); }
+
+  /* Footer */
+  footer {
+    padding: 2.5rem 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.8rem; color: var(--muted);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  @media (max-width: 680px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .hero { padding: 8rem 1.5rem 4rem; }
+    .waitlist-form { flex-direction: column; }
+    .waitlist-form input, .waitlist-form button { width: 100%; border-right: 1px solid var(--border); }
+    .waitlist-form button { border-top: none; }
+    .section { padding: 5rem 1.5rem; }
+    .promise-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Swift<span>Haul</span></div>
+  <button class="nav-pill" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Join Waitlist</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Launching Soon — Early Access Open</div>
+  <h1>Find It.<br><em>Ship</em> It.<br>Love It.</h1>
+  <p class="hero-sub">SwiftHaul brings you hand-picked premium products sourced globally, delivered straight to your door — no middleman markup, no waiting weeks.</p>
+  <div class="waitlist-form" id="waitlist">
+    <input type="email" id="heroEmail" placeholder="Enter your email address" autocomplete="email">
+    <button onclick="joinWaitlist('heroEmail','heroSuccess')">Claim Early Access</button>
+  </div>
+  <div class="success-msg" id="heroSuccess">
+    <div class="success-dot"></div>
+    <span>You're on the list! We'll be in touch soon.</span>
+  </div>
+  <div class="counter-area">
+    <div>
+      <div class="counter-num" id="count">1,247</div>
+      <div class="counter-label">On the waitlist</div>
+    </div>
+    <div class="counter-divider"></div>
+    <div>
+      <div class="counter-num">500+</div>
+      <div class="counter-label">Products curated</div>
+    </div>
+    <div class="counter-divider"></div>
+    <div>
+      <div class="counter-num">48h</div>
+      <div class="counter-label">Order processing</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <div class="marquee-item"><span>✦</span> Home & Living</div>
+    <div class="marquee-item"><span>✦</span> Tech Accessories</div>
+    <div class="marquee-item"><span>✦</span> Fashion Finds</div>
+    <div class="marquee-item"><span>✦</span> Beauty & Wellness</div>
+    <div class="marquee-item"><span>✦</span> Kitchen & Dining</div>
+    <div class="marquee-item"><span>✦</span> Sports & Outdoors</div>
+    <div class="marquee-item"><span>✦</span> Pet Essentials</div>
+    <div class="marquee-item"><span>✦</span> Home & Living</div>
+    <div class="marquee-item"><span>✦</span> Tech Accessories</div>
+    <div class="marquee-item"><span>✦</span> Fashion Finds</div>
+    <div class="marquee-item"><span>✦</span> Beauty & Wellness</div>
+    <div class="marquee-item"><span>✦</span> Kitchen & Dining</div>
+    <div class="marquee-item"><span>✦</span> Sports & Outdoors</div>
+    <div class="marquee-item"><span>✦</span> Pet Essentials</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="section-tag">The Process</div>
+  <div class="section-title">How SwiftHaul Works</div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Browse & Discover</div>
+      <div class="step-desc">Explore our hand-curated catalogue of trending products sourced from top global suppliers — every item vetted for quality.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Click & Order</div>
+      <div class="step-desc">Add what you love to your cart. Secure checkout in seconds. No account required for your first order.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">We Handle the Rest</div>
+      <div class="step-desc">We coordinate directly with our suppliers to pack and ship your order. Real-time tracking the whole way.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">Delivered to You</div>
+      <div class="step-desc">Your package arrives at your door, ready to enjoy. Love it or return it — no questions asked within 30 days.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT PREVIEW -->
+<section class="section" style="padding-top:0;">
+  <div class="section-tag">Coming Soon</div>
+  <div class="section-title">A Taste of What's Inside</div>
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-img">🎧</div>
+      <div class="product-info">
+        <div class="product-category">Tech</div>
+        <div class="product-name">Wireless Noise-Cancelling Headphones</div>
+        <div class="product-price">KSh 4,200</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img">🪴</div>
+      <div class="product-info">
+        <div class="product-category">Home</div>
+        <div class="product-name">Minimalist Ceramic Planter Set</div>
+        <div class="product-price">KSh 1,800</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img">⌚</div>
+      <div class="product-info">
+        <div class="product-category">Fashion</div>
+        <div class="product-name">Smart Fitness Tracker Watch</div>
+        <div class="product-price">KSh 3,500</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img">✨</div>
+      <div class="product-info">
+        <div class="product-category">Beauty</div>
+        <div class="product-name">Jade Roller & Gua Sha Kit</div>
+        <div class="product-price">KSh 1,200</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMISE -->
+<section class="section" style="background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="section-tag">Why SwiftHaul</div>
+  <div class="section-title">Our Promise to You</div>
+  <div class="promise-grid">
+    <div class="promise-card">
+      <div class="promise-icon">⚡</div>
+      <div class="promise-title">Supplier Direct</div>
+      <div class="promise-desc">We cut out unnecessary middlemen and work directly with global suppliers — meaning you get premium quality at prices that make sense.</div>
+    </div>
+    <div class="promise-card">
+      <div class="promise-icon">🛡️</div>
+      <div class="promise-title">Quality Guaranteed</div>
+      <div class="promise-desc">Every product in our catalogue is tested and verified before it goes live. If it doesn't meet our standards, it doesn't reach you.</div>
+    </div>
+    <div class="promise-card">
+      <div class="promise-icon">📦</div>
+      <div class="promise-title">Real-Time Tracking</div>
+      <div class="promise-desc">From order confirmation to delivery, you'll always know where your package is. No more wondering, no more waiting in the dark.</div>
+    </div>
+    <div class="promise-card">
+      <div class="promise-icon">💬</div>
+      <div class="promise-title">Human Support</div>
+      <div class="promise-desc">Got a question? A real person will respond within 24 hours — not a chatbot, not a scripted response. Actual human help.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-tag" style="display:inline-block;">Don't Miss Out</div>
+  <div class="cta-title">Be First.<br>Shop Better.</div>
+  <p class="cta-sub">Join the waitlist now and unlock early access, exclusive launch discounts, and first dibs on new arrivals.</p>
+  <div class="cta-form">
+    <input type="email" id="ctaEmail" placeholder="your@email.com" autocomplete="email">
+    <button onclick="joinWaitlist('ctaEmail','ctaSuccess')">Join Now</button>
+  </div>
+  <div class="success-msg" id="ctaSuccess" style="justify-content:center; margin-top:1rem;">
+    <div class="success-dot"></div>
+    <span>Welcome aboard! Check your inbox soon.</span>
+  </div>
+  <p style="font-size:0.75rem; color:var(--muted); margin-top:1.5rem;">No spam. Unsubscribe any time. We respect your inbox.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:1.3rem;">Swift<span>Haul</span></div>
+  <div>© 2025 SwiftHaul. All rights reserved.</div>
+  <div style="display:flex; gap:1.5rem;">
+    <a href="#" style="color:var(--muted); text-decoration:none;">Privacy</a>
+    <a href="#" style="color:var(--muted); text-decoration:none;">Terms</a>
+    <a href="mailto:hello@swifthaul.store" style="color:var(--muted); text-decoration:none;">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animRing); }
+  animRing();
+
+  // Waitlist entries stored in localStorage
+  const STORAGE_KEY = 'swifthaul_waitlist';
+  function getWaitlistCount() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').length; } catch(e) { return 0; }
+  }
+  function addToWaitlist(email) {
+    try {
+      let list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!list.includes(email)) { list.push(email); localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    } catch(e) {}
+  }
+
+  // Update counter with stored signups
+  function updateCounter() {
+    const base = 1247;
+    const extra = getWaitlistCount();
+    document.getElementById('count').textContent = (base + extra).toLocaleString();
+  }
+  updateCounter();
+
+  function joinWaitlist(inputId, successId) {
+    const input = document.getElementById(inputId);
+    const success = document.getElementById(successId);
+    const email = input.value.trim();
+    if (!email || !email.includes('@')) {
+      input.style.borderColor = 'rgba(220,60,60,0.5)';
+      setTimeout(() => input.style.borderColor = '', 1000);
+      return;
+    }
+    addToWaitlist(email);
+    input.style.display = 'none';
+    input.nextElementSibling.style.display = 'none';
+    success.style.display = 'flex';
+    updateCounter();
+  }
+
+  // Animate counter on scroll
+  let counted = false;
+  const observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !counted) {
+      counted = true;
+      animateCount();
+    }
+  }, { threshold: 0.5 });
+  const countEl = document.getElementById('count');
+  if (countEl) observer.observe(countEl);
+
+  function animateCount() {
+    const target = 1247 + getWaitlistCount();
+    const start = 0;
+    const duration = 1800;
+    const startTime = performance.now();
+    function update(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      countEl.textContent = Math.round(start + (target - start) * eased).toLocaleString();
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  // Enter key submit
+  document.querySelectorAll('input[type="email"]').forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') inp.nextElementSibling.click();
+    });
+  });
+</script>
+</body>
+</html>
